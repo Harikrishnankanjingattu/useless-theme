@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Creative Attendance Poster - TinkerHub JEC</title>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Fredoka+One&family=Kalam:wght@400;700&family=Pacifico&family=Comfortaa:wght@300;400;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #fefce8 0%, #fef3c7 50%, #fed7aa 100%);
+            font-family: 'Comfortaa', sans-serif;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Crumpled paper texture */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(circle at 20% 80%, rgba(120, 120, 120, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(120, 120, 120, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(120, 120, 120, 0.05) 0%, transparent 50%);
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        .container {
+            padding: 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Control Panel */
+        .controls {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-family: 'Comfortaa', sans-serif;
+            font-weight: 600;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Poster Container */
+        .poster-container {
+            position: relative;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .poster {
+            width: 600px;
+            height: 800px;
+            background: linear-gradient(135deg, #fefce8 0%, #fef3c7 100%);
+            border: 6px solid #dc2626;
+            border-radius: 15px;
+            transform: rotate(-0.5deg);
+            box-shadow: 8px 8px 20px rgba(0,0,0,0.2);
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Corner Stars */
+        .corner-star {
+            position: absolute;
+            font-size: 24px;
+            color: #dc2626;
+            animation: pulse 2s infinite;
+        }
+
+        .corner-star:nth-child(1) { top: 20px; left: 20px; }
+        .corner-star:nth-child(2) { top: 20px; right: 20px; font-size: 30px; animation-delay: 0.5s; }
+        .corner-star:nth-child(3) { bottom: 100px; left: 20px; animation-delay: 1s; }
+        .corner-star:nth-child(4) { bottom: 100px; right: 20px; font-size: 30px; animation-delay: 1.5s; }
+
+        /* Title with Googly Eyes */
+        .title-container {
+            text-align: center;
+            margin-bottom: 60px;
+            position: relative;
+        }
+
+        .title-text {
+            font-family: 'Caveat', cursive;
+            font-size: 4rem;
+            font-weight: 700;
+            color: #000;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            transform: rotate(-1deg);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .googly-eyes {
+            display: flex;
+            gap: 10px;
+        }
+
+        .eye {
+            width: 60px;
+            height: 60px;
+            background: white;
+            border-radius: 50%;
+            border: 4px solid #6b7280;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .eye:first-child { transform: rotate(5deg); }
+        .eye:last-child { transform: rotate(-3deg); }
+
+        .pupil {
+            width: 24px;
+            height: 24px;
+            background: black;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            transition: all 0.1s ease;
+        }
+
+        .title-attending {
+            font-family: 'Caveat', cursive;
+            font-size: 4rem;
+            font-weight: 700;
+            color: #000;
+            transform: rotate(1deg);
+            margin-top: 10px;
+        }
+
+        /* Photo Frame */
+        .photo-frame-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .photo-frame {
+            width: 320px;
+            height: 400px;
+            background: white;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            transform: rotate(-3deg);
+            position: relative;
+            overflow: hidden;
+            border-radius: 4px;
+        }
+
+        .photo-content {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #f3f4f6;
+            color: #6b7280;
+            position: relative;
+        }
+
+        .photo-content img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .photo-placeholder {
+            text-align: center;
+        }
+
+        .photo-placeholder svg {
+            width: 48px;
+            height: 48px;
+            margin-bottom: 16px;
+        }
+
+        /* Safety Pin */
+        .safety-pin {
+            position: absolute;
+            top: -20px;
+            left: -30px;
+            z-index: 20;
+            transform: rotate(-15deg);
+        }
+
+        .pin-body {
+            width: 32px;
+            height: 48px;
+            position: relative;
+        }
+
+        .pin-loop {
+            width: 16px;
+            height: 32px;
+            border: 2px solid #6b7280;
+            border-radius: 50%;
+            background: #d1d5db;
+            position: absolute;
+            top: 0;
+            left: 8px;
+        }
+
+        .pin-bar {
+            width: 32px;
+            height: 8px;
+            background: #6b7280;
+            border-radius: 4px;
+            position: absolute;
+            top: 24px;
+            left: 0;
+        }
+
+        /* Red Tape */
+        .red-tape {
+            position: absolute;
+            top: -15px;
+            right: -20px;
+            width: 64px;
+            height: 32px;
+            background: linear-gradient(45deg, #dc2626 0%, #b91c1c 50%, #dc2626 100%);
+            transform: rotate(25deg);
+            z-index: 20;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            opacity: 0.9;
+        }
+
+        /* Golden Stars */
+        .golden-stars {
+            position: absolute;
+            right: -10px;
+            top: 25%;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .golden-star {
+            color: #fbbf24;
+            font-size: 24px;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+            animation: bounce 2s infinite;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .golden-star:hover {
+            transform: scale(1.25);
+        }
+
+        .golden-star:nth-child(1) { animation-delay: 0s; }
+        .golden-star:nth-child(2) { animation-delay: 0.2s; }
+        .golden-star:nth-child(3) { animation-delay: 0.4s; }
+        .golden-star:nth-child(4) { animation-delay: 0.6s; }
+        .golden-star:nth-child(5) { animation-delay: 0.8s; }
+
+        /* Date */
+        .date {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            font-family: 'Kalam', cursive;
+            font-size: 18px;
+            color: #000;
+            transform: rotate(2deg);
+        }
+
+        /* Say Cheese */
+        .say-cheese {
+            position: absolute;
+            left: -100px;
+            top: 50%;
+            transform: rotate(-8deg) translateY(-50%);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .say-cheese-text {
+            font-family: 'Caveat', cursive;
+            font-size: 24px;
+            font-weight: 700;
+            color: #000;
+        }
+
+        .arrow {
+            font-size: 30px;
+            color: #000;
+            animation: pulse 1.5s infinite;
+        }
+
+        /* Bottom Text */
+        .bottom-text {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .useless-projects {
+            font-family: 'Fredoka One', cursive;
+            font-size: 3.5rem;
+            color: #dc2626;
+            text-shadow: 3px 3px 0px rgba(185, 28, 28, 0.3);
+            letter-spacing: 0.1em;
+            transform: rotate(1deg);
+            margin-bottom: 10px;
+        }
+
+        .tinkerhub {
+            font-family: 'Pacifico', cursive;
+            font-size: 2rem;
+            color: #dc2626;
+            transform: rotate(-0.5deg);
+        }
+
+        /* Upload Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            transform: scale(0.8);
+            transition: transform 0.3s ease;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        .modal-overlay.active .modal {
+            transform: scale(1);
+        }
+
+        .modal h2 {
+            font-family: 'Comfortaa', sans-serif;
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: #1f2937;
+        }
+
+        .upload-area {
+            border: 3px dashed #d1d5db;
+            border-radius: 15px;
+            padding: 40px 20px;
+            margin: 20px 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f9fafb;
+        }
+
+        .upload-area:hover,
+        .upload-area.drag-over {
+            border-color: #3b82f6;
+            background: #eff6ff;
+        }
+
+        .upload-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 20px;
+            color: #6b7280;
+        }
+
+        .upload-text {
+            font-size: 18px;
+            color: #6b7280;
+            margin-bottom: 10px;
+        }
+
+        .upload-subtext {
+            font-size: 14px;
+            color: #9ca3af;
+        }
+
+        /* Floating Elements */
+        .floating-star {
+            position: absolute;
+            animation: float 6s ease-in-out infinite;
+            opacity: 0.5;
+        }
+
+        .floating-star:nth-child(1) {
+            top: 10%;
+            left: 10%;
+            font-size: 40px;
+            color: #fbbf24;
+            animation-duration: 8s;
+        }
+
+        .floating-star:nth-child(2) {
+            top: 20%;
+            right: 20%;
+            font-size: 30px;
+            color: #ef4444;
+            animation-delay: 2s;
+        }
+
+        .floating-star:nth-child(3) {
+            bottom: 20%;
+            left: 20%;
+            font-size: 50px;
+            color: #f97316;
+            animation-delay: 1s;
+            opacity: 0.3;
+        }
+
+        /* Animations */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        @keyframes bounce {
+            0%, 20%, 53%, 80%, 100% { transform: translateY(0); }
+            40%, 43% { transform: translateY(-10px); }
+            70% { transform: translateY(-5px); }
+            90% { transform: translateY(-2px); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #ffffff;
+            border-top: 2px solid transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+            
+            .poster {
+                width: 100%;
+                max-width: 400px;
+                height: auto;
+                aspect-ratio: 3/4;
+                padding: 20px;
+            }
+            
+            .title-text {
+                font-size: 2.5rem;
+            }
+            
+            .title-attending {
+                font-size: 2.5rem;
+            }
+            
+            .photo-frame {
+                width: 200px;
+                height: 250px;
+            }
+            
+            .useless-projects {
+                font-size: 2rem;
+            }
+            
+            .tinkerhub {
+                font-size: 1.5rem;
+            }
+            
+            .controls {
+                position: relative;
+                top: auto;
+                right: auto;
+                margin-bottom: 20px;
+                justify-content: center;
+            }
+        }
+
+        /* Remove Image Button */
+        .remove-image {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(239, 68, 68, 0.9);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            transition: all 0.2s ease;
+        }
+
+        .remove-image:hover {
+            background: #dc2626;
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating Decorative Elements -->
+    <div class="floating-star">★</div>
+    <div class="floating-star">✦</div>
+    <div class="floating-star">★</div>
+
+    <!-- Control Panel -->
+    <div class="controls">
+        <button class="btn btn-primary" onclick="openUploadModal()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7,10 12,15 17,10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Upload Photo
+        </button>
+        <button class="btn btn-success" onclick="downloadPoster()" id="downloadBtn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17,8 12,13 7,8"/>
+                <line x1="12" y1="13" x2="12" y2="2"/>
+            </svg>
+            Download
+        </button>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <div class="poster-container">
+            <!-- Poster Content -->
+            <div class="poster" id="poster">
+                <!-- Corner Stars -->
+                <div class="corner-star">★</div>
+                <div class="corner-star">★</div>
+                <div class="corner-star">★</div>
+                <div class="corner-star">★</div>
+
+                <!-- Title with Googly Eyes -->
+                <div class="title-container">
+                    <div class="title-text">
+                        <span>I AM</span>
+                        <div class="googly-eyes">
+                            <div class="eye">
+                                <div class="pupil" id="pupil1"></div>
+                            </div>
+                            <div class="eye">
+                                <div class="pupil" id="pupil2"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="title-attending">ATTENDING</div>
+                </div>
+
+                <!-- Photo Frame -->
+                <div class="photo-frame-container">
+                    <!-- Safety Pin -->
+                    <div class="safety-pin">
+                        <div class="pin-body">
+                            <div class="pin-loop"></div>
+                            <div class="pin-bar"></div>
+                        </div>
+                    </div>
+
+                    <!-- Red Tape -->
+                    <div class="red-tape"></div>
+
+                    <!-- Main Photo Frame -->
+                    <div class="photo-frame">
+                        <div class="photo-content" id="photoContent">
+                            <div class="photo-placeholder">
+                                <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                                    <circle cx="12" cy="13" r="4"/>
+                                </svg>
+                                <div style="font-size: 20px; font-weight: 600; margin-bottom: 8px;">Photo Here</div>
+                                <div style="font-size: 14px;">Click "Upload Photo" above</div>
+                            </div>
+                        </div>
+
+                        <!-- Golden Stars -->
+                        <div class="golden-stars">
+                            <div class="golden-star">★</div>
+                            <div class="golden-star">★</div>
+                            <div class="golden-star">★</div>
+                            <div class="golden-star">★</div>
+                            <div class="golden-star">★</div>
+                        </div>
+
+                        <!-- Date -->
+                        <div class="date">08/09/2025</div>
+                    </div>
+
+                    <!-- Say Cheese -->
+                    <div class="say-cheese">
+                        <span class="say-cheese-text">SAY CHEESE</span>
+                        <div class="arrow">→</div>
+                    </div>
+                </div>
+
+                <!-- Bottom Text -->
+                <div class="bottom-text">
+                    <div class="useless-projects">𝚞𝚜𝚎𝚕𝚎𝚜𝚜 𝚙𝚛𝚘𝚓𝚎𝚌𝚝𝚜</div>
+                </div>
+
+                <!-- TinkerHub JEC -->
+                <div style="text-align: center;">
+                    <div class="tinkerhub">TinkerHub JEC</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload Modal -->
+    <div class="modal-overlay" id="uploadModal">
+        <div class="modal">
+            <h2>Upload Your Photo</h2>
+            <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
+                <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="7,10 12,15 17,10"/>
+                    <line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+                <div class="upload-text">Click to upload or drag and drop</div>
+                <div class="upload-subtext">PNG, JPG, GIF up to 10MB</div>
+            </div>
+            <input type="file" id="fileInput" accept="image/*" style="display: none;" onchange="handleFileUpload(event)">
+            <div style="display: flex; gap: 15px; justify-content: center; margin-top: 20px;">
+                <button class="btn btn-danger" onclick="closeUploadModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let uploadedImage = null;
+
+        // Googly Eyes Animation
+        document.addEventListener('mousemove', (e) => {
+            const pupil1 = document.getElementById('pupil1');
+            const pupil2 = document.getElementById('pupil2');
+            
+            const eye1Rect = pupil1.parentElement.getBoundingClientRect();
+            const eye2Rect = pupil2.parentElement.getBoundingClientRect();
+            
+            const eye1CenterX = eye1Rect.left + eye1Rect.width / 2;
+            const eye1CenterY = eye1Rect.top + eye1Rect.height / 2;
+            const eye2CenterX = eye2Rect.left + eye2Rect.width / 2;
+            const eye2CenterY = eye2Rect.top + eye2Rect.height / 2;
+            
+            const angle1 = Math.atan2(e.clientY - eye1CenterY, e.clientX - eye1CenterX);
+            const angle2 = Math.atan2(e.clientY - eye2CenterY, e.clientX - eye2CenterX);
+            
+            const distance = 8;
+            
+            pupil1.style.transform = `translate(${Math.cos(angle1) * distance}px, ${Math.sin(angle1) * distance}px)`;
+            pupil2.style.transform = `translate(${Math.cos(angle2) * distance}px, ${Math.sin(angle2) * distance}px)`;
+        });
+
+        // Upload Modal Functions
+        function openUploadModal() {
+            document.getElementById('uploadModal').classList.add('active');
+        }
+
+        function closeUploadModal() {
+            document.getElementById('uploadModal').classList.remove('active');
+        }
+
+        // File Upload Handling
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    uploadedImage = e.target.result;
+                    displayImage(uploadedImage);
+                    closeUploadModal();
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function displayImage(imageSrc) {
+            const photoContent = document.getElementById('photoContent');
+            photoContent.innerHTML = `
+                <img src="${imageSrc}" alt="Uploaded photo" style="width: 100%; height: 100%; object-fit: cover;">
+                <button class="remove-image" onclick="removeImage()" title="Remove Image">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            `;
+        }
+
+        function removeImage() {
+            uploadedImage = null;
+            const photoContent = document.getElementById('photoContent');
+            photoContent.innerHTML = `
+                <div class="photo-placeholder">
+                    <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                        <circle cx="12" cy="13" r="4"/>
+                    </svg>
+                    <div style="font-size: 20px; font-weight: 600; margin-bottom: 8px;">Photo Here</div>
+                    <div style="font-size: 14px;">Click "Upload Photo" above</div>
+                </div>
+            `;
+        }
+
+        // Drag and Drop Functionality
+        const uploadArea = document.getElementById('uploadArea');
+        
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('drag-over');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('drag-over');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('drag-over');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                const file = files[0];
+                if (file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        uploadedImage = e.target.result;
+                        displayImage(uploadedImage);
+                        closeUploadModal();
+                    };
+                    reader.readAsDataURL(file);
+                }
+            }
+        });
+
+        // Download Functionality
+        async function downloadPoster() {
+            const downloadBtn = document.getElementById('downloadBtn');
+            const originalContent = downloadBtn.innerHTML;
+            
+            // Show loading state
+            downloadBtn.innerHTML = `
+                <div class="spinner"></div>
+                Generating...
+            `;
+            downloadBtn.disabled = true;
+
+            try {
+                const poster = document.getElementById('poster');
+                
+                // Use html2canvas to capture the poster
+                const canvas = await html2canvas(poster, {
+                    scale: 3,
+                    useCORS: true,
+                    allowTaint: true,
+                    backgroundColor: '#fefce8',
+                    width: 600,
+                    height: 800,
+                    windowWidth: 600,
+                    windowHeight: 800
+                });
+
+                // Create download link
+                const link = document.createElement('a');
+                link.download = 'my-attendance-poster.png';
+                link.href = canvas.toDataURL('image/png', 1.0);
+                
+                // Trigger download
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+
+            } catch (error) {
+                console.error('Error generating image:', error);
+                alert('Error generating image. Please try again.');
+            } finally {
+                // Restore button state
+                downloadBtn.innerHTML = originalContent;
+                downloadBtn.disabled = false;
+            }
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('uploadModal').addEventListener('click', (e) => {
+            if (e.target.classList.contains('modal-overlay')) {
+                closeUploadModal();
+            }
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeUploadModal();
+            }
+        });
+    </script>
+</body>
+</html>
